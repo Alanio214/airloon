@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airloon — авиабилеты</title>
+
+<style>
+/* ====== ОСНОВНЫЕ СТИЛИ ====== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #f4f8fc, #eaf1f8);
+    color: #0b2a4a;
+}
+header {
+    background: #ffffff;
+    padding: 16px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,.06);
+}
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1b5cff;
+}
+nav a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: #0b2a4a;
+    font-weight: 500;
+}
+.hero {
+    padding: 50px 20px;
+    text-align: center;
+}
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+.hero p {
+    color: #4b6b8a;
+}
+
+/* ====== ПОИСК ====== */
+.search-box {
+    background: #fff;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+    gap: 12px;
+}
+.search-box input, .search-box select {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ccd7e4;
+    font-size: 14px;
+}
+.search-box button {
+    background: #1b5cff;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .3s;
+}
+.search-box button:hover {
+    background: #003dff;
+}
+
+/* ====== РЕЙСЫ ====== */
+.results {
+    max-width: 1100px;
+    margin: 20px auto 80px;
+    padding: 0 20px;
+}
+.flight {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.07);
+}
+.flight-info {
+    flex: 1;
+}
+.flight-info b {
+    font-size: 18px;
+}
+.flight small {
+    color: #6a87a3;
+}
+.price {
+    font-size: 22px;
+    font-weight: 700;
+}
+.buy-btn {
+    background: #1b5cff;
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .3s;
+}
+.buy-btn:hover {
+    transform: scale(1.05);
+}
+
+/* ====== САМОЛЁТ ====== */
+.route {
+    position: relative;
+    margin-top: 10px;
+}
+.plane {
+    position: absolute;
+    left: 0;
+    top: -10px;
+    font-size: 22px;
+    animation: fly 5s linear infinite;
+}
+@keyframes fly {
+    from { left: 0; }
+    to { left: 90%; }
+}
+
+/* ====== МОДАЛКА ====== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+.modal-content {
+    background: #fff;
+    padding: 25px;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+}
+.modal img {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+/* ====== АДАПТИВ ====== */
+@media (max-width: 600px) {
+    .hero h1 { font-size: 28px; }
+    .price { margin: 10px 0; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✈ Airloon</div>
+    <nav>
+        <a href="#">Рейсы</a>
+        <a href="#">Мой профиль</a>
+        <a href="#">Поддержка</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Авиабилеты по всему миру</h1>
+    <p>Современные перелёты с комфортом и надёжностью</p>
+</section>
+
+<section class="search-box">
+    <div class="search-grid">
+        <input id="from" placeholder="Откуда (NQZ / Astana)">
+        <input id="to" placeholder="Куда">
+        <input type="date">
+        <select>
+            <option>1 пассажир</option>
+            <option>2 пассажира</option>
+            <option>3 пассажира</option>
+        </select>
+        <select id="class">
+            <option>Economy</option>
+            <option>Business</option>
+        </select>
+        <button onclick="searchFlights()">Найти рейсы</button>
+    </div>
+</section>
+
+<section class="results" id="results"></section>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2>Билет успешно приобретён</h2>
+        <p id="ticketText"></p>
+        <img src="https://i.imgur.com/2KQ6YpO.png" alt="Посадочный талон">
+        <br><br>
+        <button class="buy-btn" onclick="closeModal()">Готово</button>
+    </div>
+</div>
+
+<script>
+const cities = [
+    {code:"NQZ", name:"Astana"},
+    {code:"WSB", name:"Garas"},
+    {code:"SVG", name:"Svedog"},
+    {code:"DXB", name:"Dubai"},
+    {code:"IST", name:"Istanbul"},
+    {code:"FRA", name:"Frankfurt"}
+];
+
+function normalize(text){
+    return text.toLowerCase();
+}
+
+function findCity(input){
+    input = normalize(input);
+    return cities.find(c =>
+        normalize(c.code).includes(input) ||
+        normalize(c.name).includes(input)
+    );
+}
+
+function searchFlights(){
+    const fromInput = document.getElementById("from").value;
+    const toInput = document.getElementById("to").value;
+    const cls = document.getElementById("class").value;
+    const from = findCity(fromInput);
+    const to = findCity(toInput);
+    const box = document.getElementById("results");
+    box.innerHTML = "";
+
+    if(!from || !to){
+        box.innerHTML = "<p>Маршрут не найден</p>";
+        return;
+    }
+
+    for(let i=0;i<4;i++){
+        const price = Math.floor(120 + Math.random()*300) * (cls==="Business"?2:1);
+        const time = `${8+i*2}:00`;
+        const transfer = (from.code !== "SVG" && to.code !== "SVG")
+            ? "Пересадка: SVG (Svedog)"
+            : "Прямой рейс";
+
+        box.innerHTML += `
+        <div class="flight">
+            <div class="flight-info">
+                <b>${from.code} → ${to.code}</b><br>
+                <small>${time} · ${cls} · ${transfer}</small>
+                <div class="route">
+                    <span class="plane">✈</span>
+                </div>
+            </div>
+            <div>
+                <div class="price">${price} €</div>
+                <button class="buy-btn" onclick="buy('${from.code}','${to.code}','${transfer}')">Купить</button>
+            </div>
+        </div>`;
+    }
+}
+
+function buy(from,to,transfer){
+    document.getElementById("ticketText").innerText =
+        `Рейс Airloon ${from} → ${to}\n${transfer}\nПосадочный талон`;
+    document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display="none";
+}
+</script>
+
+</body>
+</html>
